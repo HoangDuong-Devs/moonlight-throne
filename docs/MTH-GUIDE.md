@@ -62,13 +62,15 @@ Quy ước: stdout chỉ có **đúng một dòng JSON**; nhật ký chẩn đo�
 | 0 | `done` | Hoàn tất. Đọc `summary`, kiểm tra `files_changed`, xem `verification`. |
 | 10 | `partial` | Xong một phần. Đọc `final_text` và `summary.pending`; giao tiếp theo việc còn lại (cùng `--session`). |
 | 11 | `blocked` | Cần bạn quyết định: xem `pending_permissions` và `needs_clarification` (mục 4). |
-| 20 | `error` (`provider`, `model_not_found`, `internal`) | Lỗi hệ thống. Nếu `retryable: true` thì thử lại một lần; không thì báo người vận hành. |
+| 20 | `error` (`provider`, `model_not_found`, `internal`, `engine_missing`) | Lỗi hệ thống. Nếu `retryable: true` thì thử lại một lần; không thì báo người vận hành. |
 | 21 | `auth` | Credential model hỏng/hết hạn. **Đừng thử lại**; báo người vận hành. |
 | 22 | `timeout` | Hết giờ. Chia nhỏ việc hoặc tăng `--timeout`; phần đã làm vẫn còn trong `final_text`/`files_changed`. |
 | 23 | `rate_limit` | Chờ rồi thử lại (lùi dần: 30s, 60s, 120s). |
 | 64 | `usage` | Sai tham số; sửa lệnh. |
 
 Nếu câu trả lời thiếu dòng `STATUS:` (hay gặp ở yêu cầu quá ngắn/đơn giản), `status` là `partial` kèm một mục trong `warnings`; hãy đọc `final_text` để biết thực tế.
+
+Nếu chưa build lõi `pi` hoặc không đọc được bundle, `mth run` và `mth-sandbox run` vẫn trả đúng một JSON với `error.code: "engine_missing"` và `retryable: false`. Hãy kiểm tra cài đặt trước khi chạy lại. `mth jobs list --json` vẫn đọc được trạng thái cục bộ mà không cần lõi.
 
 Lưu ý: nếu còn `pending_permissions` mà model báo `done`, kết quả bị hạ xuống `partial` (mã 10). Vì vậy **luôn kiểm tra `pending_permissions` và `needs_clarification`**, đừng chỉ nhìn mã thoát.
 

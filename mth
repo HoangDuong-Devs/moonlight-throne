@@ -16,8 +16,6 @@ if [ -f "$ENVF" ]; then set -a; . "$ENVF"; set +a; fi
 mth_agent_dir_get AGENT_DIR "$HERE/agent"
 export MTH_AGENT_DIR="$AGENT_DIR" CODER_AGENT_DIR="$AGENT_DIR"   # CODER_AGENT_DIR: tên cũ, giữ cho tiến trình con cũ
 export PI_CODING_AGENT_DIR="$AGENT_DIR"   # nội bộ: thư viện lõi đọc tên này
-ENGINE_CLI="$HERE/../pi/packages/coding-agent/dist/bundle/cli.js"
-[ -f "$ENGINE_CLI" ] || { echo "mth: chưa build lõi agent ($ENGINE_CLI); chạy ./install.sh" >&2; exit 127; }
 case "${1:-}" in
   models) shift; set -- --list-models "$@" ;;
   run) shift; mth_env WORKDIR MTH_WORKDIR "$PWD"
@@ -31,6 +29,9 @@ case "${1:-}" in
   jobs) shift; exec node "$HERE/lib/subagent-cli.mjs" "$@" ;;
   pending|approve|deny|grants|revoke) exec node "$HERE/lib/permissions-cli.mjs" "$@" ;;
 esac
+# Lệnh quản trị cục bộ đã xử lý ở trên; run-cli tự báo lỗi cài đặt bằng JSON.
+ENGINE_CLI="$HERE/../pi/packages/coding-agent/dist/bundle/cli.js"
+[ -f "$ENGINE_CLI" ] || { echo "mth: chưa build lõi agent ($ENGINE_CLI); chạy ./install.sh" >&2; exit 127; }
 # Lõi agent ở chế độ -p/json ghép stdin vào lời nhắn và chờ EOF: nếu bot giữ stdin là pipe mở thì treo vô hạn.
 # Vì vậy cắt stdin (</dev/null) trừ khi: đang là TTY, chế độ rpc (cần stdin), hoặc đặt MTH_ALLOW_STDIN=1
 # (dùng khi chủ ý đưa nội dung qua pipe: `cat f | MTH_ALLOW_STDIN=1 mth -p "tóm tắt"`).
