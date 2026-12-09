@@ -17,13 +17,13 @@
 # Giới hạn: job subagent tách rời (detached) KHÔNG sống tiếp sau khi lệnh kết thúc (namespace PID bị hủy).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENGINE_DIR="$(cd "$HERE/../pi" && pwd)"
 
 case "${1:-}" in
   models|snapshots|snapshot-diff|snapshot-prune|revert|jobs|pending|approve|deny|grants|revoke|provision) exec "$HERE/mth" "$@" ;;
   run) shift; exec node "$HERE/lib/run-cli.mjs" --sandbox "$@" ;;
 esac
 
+ENGINE_DIR="$(cd "$HERE/../pi" && pwd)"
 command -v bwrap >/dev/null || { echo "mth-sandbox: chưa cài bubblewrap (apt install bubblewrap)" >&2; exit 127; }
 NODE_BIN="$(command -v node)" || { echo "mth-sandbox: không thấy node" >&2; exit 127; }
 NODE_ROOT="$(dirname "$(dirname "$(readlink -f "$NODE_BIN")")")"
